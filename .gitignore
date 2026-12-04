@@ -1,0 +1,4 @@
+/build/
+/mod/native/*.lib
+/mod/native/*.exp
+*.obj

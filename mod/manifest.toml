@@ -1,0 +1,5 @@
+[mod]
+id = "perftweaks"
+name = "Performance Tweaks"
+version = "0.1.0"
+authors = ["paladins-scripting"]
