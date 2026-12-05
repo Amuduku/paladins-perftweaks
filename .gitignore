@@ -1,4 +1,28 @@
+# Build output
 /build/
+/build2/
+/dist/
+*.obj
+/mod/native/*.dll
 /mod/native/*.lib
 /mod/native/*.exp
-*.obj
+
+# Logs and deploy backups / scratch
+*.log
+/_deploy-backups/
+*.pre-*.dll
+
+# Local working trees kept beside the mod but not part of it:
+#   sdk-dump/      a full UE3 SDK dump (generated, large)
+#   mods/          other, unrelated Tempest mods
+#   mods-disabled/ probes and disabled experiments
+/src/sdk-dump/
+/src/mods/
+/src/mods-disabled/
+
+# Editor / OS
+.vs/
+.vscode/
+*.user
+Thumbs.db
+desktop.ini

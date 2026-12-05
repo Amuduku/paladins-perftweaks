@@ -24,12 +24,19 @@ $own = @(Get-ChildItem src -Filter *.cpp | ForEach-Object { $_.FullName })
 & cl.exe @common '/W4' '/WX' @own
 if ($LASTEXITCODE -ne 0) { throw "compiling src failed ($LASTEXITCODE)" }
 
+# Standalone host (self-hosting path): needs /EHa because its Present / detour /
+# pump code mixes __try/__except with C++ objects in the same function.
+$saCommon = @($common | ForEach-Object { if ($_ -eq '/EHsc') { '/EHa' } else { $_ } }) + '/D_CRT_SECURE_NO_WARNINGS'
+$sa = @(Get-ChildItem src\standalone -Filter *.cpp | ForEach-Object { $_.FullName })
+& cl.exe @saCommon '/W4' '/WX' @sa
+if ($LASTEXITCODE -ne 0) { throw "compiling standalone failed ($LASTEXITCODE)" }
+
 $im = @('imgui', 'imgui_draw', 'imgui_tables', 'imgui_widgets') | ForEach-Object { "third_party\imgui\$_.cpp" }
 & cl.exe @common '/W0' @im
 if ($LASTEXITCODE -ne 0) { throw "compiling imgui failed ($LASTEXITCODE)" }
 
 $objs = @(Get-ChildItem $obj -Filter *.obj | ForEach-Object { $_.FullName })
-& cl.exe /nologo /LD /MD @objs "/Fe:$out\perftweaks.dll" "/Fo$obj\"
+& cl.exe /nologo /LD /MD @objs "/Fe:$out\perftweaks.dll" "/Fo$obj\" user32.lib d3d11.lib dxgi.lib gdi32.lib
 if ($LASTEXITCODE -ne 0) { throw "linking failed ($LASTEXITCODE)" }
 Remove-Item -Recurse -Force $obj
 Remove-Item -Force "$out\perftweaks.lib", "$out\perftweaks.exp" -ErrorAction SilentlyContinue

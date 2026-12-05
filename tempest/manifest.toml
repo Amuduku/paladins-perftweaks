@@ -1,0 +1,10 @@
+[mod]
+id = "perftweaks"
+name = "Performance Tweaks"
+version = "0.2.0"
+authors = ["paladins-scripting"]
+readme = "Performance panel (F7, or `perf` in the console): every engine system setting, texture group, config property, startup ini key and content override of the Paladins 8.1 client, live, with presets and profiles. The `scale` console command does the same from the console. Requires Tempest Scripting."
+dependencies = ["tempest-scripting>=1.0.0"]
+
+[scripting]
+after = ["tempest-scripting"]
