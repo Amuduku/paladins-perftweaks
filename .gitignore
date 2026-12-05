@@ -1,11 +1,10 @@
 # Build output
 /build/
 /build2/
+/bin/
 /dist/
+/mod/
 *.obj
-/mod/native/*.dll
-/mod/native/*.lib
-/mod/native/*.exp
 
 # Logs and deploy backups / scratch
 *.log

@@ -38,11 +38,9 @@ src/              native mod core (C++/WinAPI)
   *.cpp/.h        panel, scale command, backend, overrides, host
   standalone/     self-hosting layer (engine, detour, overlay, renderer, boot + shim)
 tempest/          upstream Tempest Lua port (manifest + scripts)
-mod/              packaged fork-runtime mod (manifest + lua loader + native/)
 sdk/include/      tempest_api.h (native mod API)
 third_party/imgui vendored Dear ImGui 1.89.2
-build.ps1         builds mod/native/perftweaks.dll (MSVC x64)
-deploy.ps1        copies the built mod into place
+build.ps1         builds bin/perftweaks.dll (MSVC x64)
 package-tempest.ps1  packs + signs the Tempest .tempest
 ```
 
@@ -54,7 +52,7 @@ Requires Visual Studio 2022 with the x64 C++ tools.
 .\build.ps1
 ```
 
-Output: `mod\native\perftweaks.dll`. The standalone sources build with `/EHa`
+Output: `bin\perftweaks.dll`. The standalone sources build with `/EHa`
 and link `user32 d3d11 dxgi gdi32`.
 
 ## Notes

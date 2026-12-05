@@ -13,7 +13,7 @@ cmd /c "`"$vcvars`" >nul && set" | ForEach-Object {
 if (-not (Get-Command cl.exe -ErrorAction SilentlyContinue)) { throw 'cl.exe not on PATH after vcvars64' }
 
 $obj = Join-Path $PSScriptRoot 'build'
-$out = Join-Path $PSScriptRoot 'mod\native'
+$out = Join-Path $PSScriptRoot 'bin'
 if (Test-Path $obj) { Remove-Item -Recurse -Force $obj }
 New-Item -ItemType Directory -Force $obj, $out | Out-Null
 
