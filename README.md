@@ -1,65 +1,42 @@
 # Performance Tweaks (Paladins 8.1)
 
-A live performance panel for the Paladins 8.1 client. It exposes every engine
-system setting, texture group, config property, startup `.ini` key and content
-override the client still has — editable in-game, with presets and saved
-profiles — plus a `scale` console command that does the same from the console.
+An in-game panel for tuning Paladins 8.1. It lets you change the client's
+graphics and engine settings live, while the game is running — every system
+setting, texture group, config option, startup setting and content override the
+client has. It comes with presets and saved profiles.
 
-Press **F7** (or type `perf`) to open the panel.
+Press **F7** (or type `perf` in the console) to open it. The `scale` console
+command does the same thing from the console.
 
-## Two ways to ship it
+## How to load it
 
-The exact same mod code runs in either mode:
+It's a single DLL. Load `perftweaks.dll` however you already load things — a
+plain `LoadLibrary`, or add it to your proxy DLL's load list. Nothing else is
+needed; it sets itself up when it loads.
 
-### 1. Standalone native DLL (one file, no runtime)
+(If the Tempest runtime happens to be running in the game, it loads the mod
+itself and perftweaks steps aside automatically.)
 
-`perftweaks.dll` hosts itself. `LoadLibrary` it, inject it, or list it in the
-d3d11 proxy's load list — nothing else is required. On load it:
+## No Lua version
 
-- resolves the UE3 object model (signature scan, GNames/GObjects, reflection),
-- installs a ProcessEvent detour as the game-thread pump,
-- stands up its own Dear ImGui overlay,
-- hooks `IDXGISwapChain::Present` (a single vtable-slot swap, no code patched, so
-  other overlays' inline Present hooks keep working),
-- then runs the mod through an internal `TempestApi` shim.
+Skipped. The upstream Lua modding API is awful to work with, so the DLL is the
+only supported way to run this.
 
-If the Tempest runtime is already in the process it initialises the mod the
-normal way; the standalone host detects that and stands down.
+## Building
 
-### 2. Official Tempest Scripting mod (Lua)
-
-`tempest/` is a pure-Lua port built only on the public upstream Tempest API,
-packaged as a signed `.tempest`. Install it like any other Tempest mod.
-
-## Layout
-
-```
-src/              native mod core (C++/WinAPI)
-  *.cpp/.h        panel, scale command, backend, overrides, host
-  standalone/     self-hosting layer (engine, detour, overlay, renderer, boot + shim)
-tempest/          upstream Tempest Lua port (manifest + scripts)
-sdk/include/      tempest_api.h (native mod API)
-third_party/imgui vendored Dear ImGui 1.89.2
-build.ps1         builds bin/perftweaks.dll (MSVC x64)
-package-tempest.ps1  packs + signs the Tempest .tempest
-```
-
-## Build
-
-Requires Visual Studio 2022 with the x64 C++ tools.
+Needs Visual Studio 2022 with the x64 C++ tools.
 
 ```powershell
 .\build.ps1
 ```
 
-Output: `bin\perftweaks.dll`. The standalone sources build with `/EHa`
-and link `user32 d3d11 dxgi gdi32`.
+This produces `bin\perftweaks.dll`.
 
-## Notes
+## Good to know
 
-- Built against Paladins 8.1 Win64, client build `0x679BFE80`; signatures and
-  RVAs are gated to that build.
-- The overlay's shaders are compiled at load via `d3dcompiler_4x.dll` (shipped
-  with the game). If it is ever missing, the panel logic still runs and only the
-  overlay stops drawing.
-- Private community use; the game runs without anticheat loaded in that context.
+- Built for Paladins 8.1 (64-bit), client build `0x679BFE80`. It's tied to that
+  build.
+- The overlay relies on `d3dcompiler_4x.dll`, which the game already ships. If
+  it is ever missing, the panel still works and only the overlay stops drawing.
+- Meant for private community use; the game runs without anticheat in that
+  setting.
