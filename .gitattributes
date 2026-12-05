@@ -1,0 +1,22 @@
+# Normalize all text to LF in the repo; check out native endings on disk.
+* text=auto eol=lf
+
+# PowerShell stays CRLF on checkout (Windows-only tooling).
+*.ps1 text eol=crlf
+
+# Explicit source types (so Git never guesses).
+*.c    text
+*.h    text
+*.cpp  text
+*.lua  text
+*.toml text
+*.md   text
+*.txt  text
+
+# Binaries: never touch.
+*.dll binary
+*.lib binary
+*.exp binary
+*.obj binary
+*.png binary
+*.ico binary
