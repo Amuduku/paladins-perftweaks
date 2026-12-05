@@ -798,11 +798,6 @@ void frame_extras()
     ImGui::SameLine();
     exec_button("Disable dynamic resolution", "DISABLEDYNAMICRES", "Turns the dynamic resolution scaler off.");
     exec_button("Toggle double render", "TOGGLEDOUBLERENDER", "AllowDoubleRenderFrames + VsyncPresentInterval.");
-    ImGui::SameLine();
-    exec_button("Scaleform GC", "GFXFORCEGC", "Forces a Scaleform (UI) garbage collection.");
-    ImGui::SameLine();
-    exec_button("Toggle Scaleform deferred context", "GFXTOGGLEDEFERREDCONTEXT",
-                "Scaleform UI rendering on a deferred D3D11 context.");
 }
 
 void engine_extras()
