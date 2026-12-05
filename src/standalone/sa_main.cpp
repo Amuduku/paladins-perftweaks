@@ -318,7 +318,11 @@ bool fork_runtime_present()
         else GetModuleFileNameW(mods[i], name, MAX_PATH);
         std::wstring w(name);
         for (auto& ch : w) ch = static_cast<wchar_t>(towlower(ch));
-        if (w.find(L"tempest") != std::wstring::npos) return true;
+        // The runtime ships as paladins_scripting.dll (and loads mods such as
+        // skinchanger.dll from a tempest-native path); match the runtime module
+        // itself, not just the "tempest" brand, so we stand down when it is live.
+        if (w.find(L"tempest") != std::wstring::npos ||
+            w.find(L"paladins_scripting") != std::wstring::npos) return true;
     }
     return false;
 }
@@ -353,6 +357,22 @@ DWORD WINAPI boot(void*)
         return 0;
     }
     log("engine resolved (ProcessEvent %p)", reinterpret_cast<void*>(refs().process_event));
+
+    // Load the XOR key table and confirm GNames/GObjects decode. Without this
+    // g_keys stays empty and every reflection call (engine, local_player, ...)
+    // early-outs to null. The keys and name pool can lag the engine pointer, so
+    // retry for a few seconds.
+    bool validated = false;
+    for (int i = 0; i < 100 && !validated; ++i) {
+        why.clear();
+        if (engine_validate(&why)) { validated = true; break; }
+        Sleep(100);
+    }
+    if (!validated) {
+        log("engine validate failed: %s", why.empty() ? "unknown" : why.c_str());
+        return 0;
+    }
+    log("engine validated; reflection live");
 
     if (!overlay_init(&why)) {
         log("overlay init failed: %s", why.c_str());
